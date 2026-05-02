@@ -7,6 +7,7 @@
 [![LLamaSharp](https://img.shields.io/badge/LLamaSharp-0.19.0-black)](https://github.com/SciSharp/LLamaSharp)
 [![Model](https://img.shields.io/badge/model-Saul--Instruct--v1%20Q4__K__M-f59e0b)](#model)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/vikrant-project/vikrant-legal-assistant?color=00f5ff)](../../releases/latest)
 
 ---
 
@@ -26,26 +27,64 @@ The assistant cites section numbers and Act names where relevant and finishes ev
 
 ## Install (end users)
 
-**You need two files in the same folder:**
+All downloads come from this repo's [Latest Release](../../releases/latest). You will download **four files** in total — the installer plus three model parts — and reassemble the model with one command.
 
-| # | File | Size | Where |
+### Step 1 — Download the installer
+
+| File | Size | Download |
+|---|---|---|
+| `VikrantLegal-Setup.exe` | ~48 MB | [Release asset](../../releases/download/v1.0.0/VikrantLegal-Setup.exe) |
+
+### Step 2 — Download all three model parts (they reassemble into one ~4.07 GB file)
+
+GitHub caps a single release asset at 2 GB, so the model is split into 3 parts. **Save all three into the same folder.**
+
+| File | Size | MD5 | Download |
 |---|---|---|---|
-| 1 | `VikrantLegal-Setup.exe` | ~48 MB | [Latest Release](../../releases/latest) |
-| 2 | `vikrant-legal-assistant.gguf` | ~4.07 GB | [Direct download](http://65.0.105.142:9000/vikrant-legal-assistant.gguf) (GitHub releases cap at 2 GB so the model is hosted externally) |
+| `vikrant-legal-assistant.gguf.part_00` | ~1.50 GB | `69bff04aad3f7b3753f14f77d3636917` | [Release asset](../../releases/download/v1.0.0/vikrant-legal-assistant.gguf.part_00) |
+| `vikrant-legal-assistant.gguf.part_01` | ~1.50 GB | `d7621fbf661795fa5803cd455957be2f` | [Release asset](../../releases/download/v1.0.0/vikrant-legal-assistant.gguf.part_01) |
+| `vikrant-legal-assistant.gguf.part_02` | ~1.17 GB | `86bbb632a4e1e96fb6694d6e2f058abd` | [Release asset](../../releases/download/v1.0.0/vikrant-legal-assistant.gguf.part_02) |
 
-1. Download both into the same folder (e.g. `Downloads`).
-2. Double-click `VikrantLegal-Setup.exe`. The Inno Setup wizard installs the app and copies the model into `C:\Program Files\VikrantLegal\`.
-3. Launch from Start Menu / Desktop. First load takes 30–60 seconds while the model is mapped into memory.
+### Step 3 — Reassemble the model
 
-**System requirements:** Windows 10 / 11 64-bit · CPU with **AVX2** · 6 GB free RAM · 5 GB free disk.
-GPU is **not** required — inference runs on CPU for maximum compatibility.
+Open a terminal in the folder containing the three `.part_*` files and run **one** of the following:
 
-### Verify the installer
+**Windows (cmd.exe)**
+
+```cmd
+copy /b vikrant-legal-assistant.gguf.part_00 + vikrant-legal-assistant.gguf.part_01 + vikrant-legal-assistant.gguf.part_02 vikrant-legal-assistant.gguf
+```
+
+**Windows (PowerShell)**
 
 ```powershell
+cmd /c "copy /b vikrant-legal-assistant.gguf.part_00 + vikrant-legal-assistant.gguf.part_01 + vikrant-legal-assistant.gguf.part_02 vikrant-legal-assistant.gguf"
+```
+
+**macOS / Linux**
+
+```bash
+cat vikrant-legal-assistant.gguf.part_0{0,1,2} > vikrant-legal-assistant.gguf
+```
+
+### Step 4 — Verify and install
+
+```powershell
+# verify the reassembled model
+Get-FileHash vikrant-legal-assistant.gguf -Algorithm MD5
+# Expected: 5CA543E38B051E772FFF3E69C5F7581A
+
+# verify the installer
 Get-FileHash VikrantLegal-Setup.exe -Algorithm MD5
 # Expected: D333881A7DA817520E8CEE01F2ACF6F6
 ```
+
+Place `VikrantLegal-Setup.exe` and the reassembled `vikrant-legal-assistant.gguf` in the **same folder**, then double-click the installer. The Inno Setup wizard installs the app and copies the model into `C:\Program Files\VikrantLegal\`. Launch from Start Menu / Desktop. First load takes 30–60 seconds while the model is mapped into memory.
+
+> Once the model is reassembled and verified, you can safely delete the three `.part_*` files.
+
+**System requirements:** Windows 10 / 11 64-bit · CPU with **AVX2** · 6 GB free RAM · 5 GB free disk.
+GPU is **not** required — inference runs on CPU for maximum compatibility.
 
 ---
 
@@ -144,13 +183,11 @@ Output → `dist/VikrantLegal-Setup.exe`.
 
 The runtime model is **Saul-Instruct-v1**, a 7B-parameter law-specialised model fine-tuned on multi-jurisdiction legal corpora, then quantised to **Q4_K_M** GGUF for efficient CPU inference.
 
-- **Filename:** `vikrant-legal-assistant.gguf`
-- **Size:** 4,368,439,488 bytes (4.07 GB)
-- **MD5:** `5ca543e38b051e772fff3e69c5f7581a`
-- **Hosted at:** http://65.0.105.142:9000/vikrant-legal-assistant.gguf
+- **Filename (after reassembly):** `vikrant-legal-assistant.gguf`
+- **Final size:** 4,368,439,488 bytes (4.07 GB)
+- **Final MD5:** `5ca543e38b051e772fff3e69c5f7581a`
+- **Distribution:** three split parts attached to each [GitHub Release](../../releases/latest) (see install section)
 - **Upstream weights:** [Equall/Saul-Instruct-v1 on Hugging Face](https://huggingface.co/Equall/Saul-Instruct-v1)
-
-**Why not commit the gguf?** GitHub repo files are capped at 100 MB; Releases at 2 GB. The model is 4.07 GB. Git LFS is also impractical (1 GB free quota).
 
 ---
 
