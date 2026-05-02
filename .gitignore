@@ -1,0 +1,25 @@
+# .NET build outputs
+bin/
+obj/
+publish/
+dist/
+*.user
+*.suo
+
+# Installer + model artifacts (hosted via GitHub Releases / external CDN)
+*.exe
+*.gguf
+*.zip
+*.7z
+
+# Build logs
+build_fix.log
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+.idea/
+*.swp

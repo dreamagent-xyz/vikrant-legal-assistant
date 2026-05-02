@@ -1,0 +1,195 @@
+# Vikrant Legal Assistant
+
+> **Offline AI legal assistant for Indian law.** Runs 100% on your own machine — no internet, no API keys, no data leaves your laptop. Powered by a fine-tuned 7B GGUF model and a native Windows WPF (.NET 8) UI built on [LLamaSharp](https://github.com/SciSharp/LLamaSharp).
+
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?logo=windows&logoColor=white)](#install)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#build-from-source)
+[![LLamaSharp](https://img.shields.io/badge/LLamaSharp-0.19.0-black)](https://github.com/SciSharp/LLamaSharp)
+[![Model](https://img.shields.io/badge/model-Saul--Instruct--v1%20Q4__K__M-f59e0b)](#model)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+---
+
+## What it does
+
+Ask plain-English (or Hindi) questions about:
+
+- **Penal codes** — IPC / BNS, CrPC / BNSS, BSA (Indian Evidence Act)
+- **Civil & commercial** — CPC, Indian Contract Act, Companies Act, Consumer Protection Act
+- **Special acts** — Motor Vehicles Act, Income Tax Act, RTI, IT Act
+- **Constitutional law** — fundamental rights, writs, articles
+- **Procedure** — FIR, bail, anticipatory bail, summons, notices, charge sheets
+
+The assistant cites section numbers and Act names where relevant and finishes every legal-information reply with a one-line disclaimer that **this is general information, not legal advice**.
+
+---
+
+## Install (end users)
+
+**You need two files in the same folder:**
+
+| # | File | Size | Where |
+|---|---|---|---|
+| 1 | `VikrantLegal-Setup.exe` | ~48 MB | [Latest Release](../../releases/latest) |
+| 2 | `vikrant-legal-assistant.gguf` | ~4.07 GB | [Direct download](http://65.0.105.142:9000/vikrant-legal-assistant.gguf) (GitHub releases cap at 2 GB so the model is hosted externally) |
+
+1. Download both into the same folder (e.g. `Downloads`).
+2. Double-click `VikrantLegal-Setup.exe`. The Inno Setup wizard installs the app and copies the model into `C:\Program Files\VikrantLegal\`.
+3. Launch from Start Menu / Desktop. First load takes 30–60 seconds while the model is mapped into memory.
+
+**System requirements:** Windows 10 / 11 64-bit · CPU with **AVX2** · 6 GB free RAM · 5 GB free disk.
+GPU is **not** required — inference runs on CPU for maximum compatibility.
+
+### Verify the installer
+
+```powershell
+Get-FileHash VikrantLegal-Setup.exe -Algorithm MD5
+# Expected: D333881A7DA817520E8CEE01F2ACF6F6
+```
+
+---
+
+## How it compares
+
+|                              | **Vikrant Legal** | ChatGPT (web) | LawGPT.ai | Spellbook | Lexis+ AI | Casetext CoCounsel |
+|------------------------------|:--:|:--:|:--:|:--:|:--:|:--:|
+| **Indian-law focused**       | ✅ | ❌ general | ❌ US-centric | ❌ contracts only | ⚠️ India edition $$$ | ❌ US |
+| **Runs 100% offline**        | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **No API key / subscription**| ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Data never leaves device** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Open source**              | ✅ MIT | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **One-time install**         | ✅ free | ❌ $20/mo | ❌ subscription | ❌ enterprise | ❌ enterprise | ❌ enterprise |
+| **Cites IPC / CrPC / BNS**   | ✅ | ⚠️ hallucinations common | ⚠️ | ❌ | ✅ | ❌ |
+| **Hindi support**            | ✅ on request | ✅ | ⚠️ | ❌ | ⚠️ | ❌ |
+| **GPU required**             | ❌ CPU only | n/a (cloud) | n/a | n/a | n/a | n/a |
+| **Tech stack**               | C# WPF · LLamaSharp · GGUF | proprietary | proprietary | proprietary | proprietary | proprietary |
+
+> Why offline matters for legal work: client privilege, NDAs, sealed matters, and Section 126 of the Indian Evidence Act all argue against shipping case facts to a third-party LLM provider. Vikrant runs on your laptop — the model never makes a network call.
+
+---
+
+## Architecture
+
+```
+┌──────────────────────────────────────────────────────┐
+│  VikrantLegal.exe  (WPF, .NET 8, self-contained)    │
+│  ┌────────────────────────────────────────────────┐  │
+│  │  Views/MainWindow.xaml(.cs)                    │  │
+│  │  - chat bubbles, streaming, suggestions, stop  │  │
+│  └────────────────────┬───────────────────────────┘  │
+│                       │                              │
+│  ┌────────────────────▼───────────────────────────┐  │
+│  │  Services/LlmService.cs                        │  │
+│  │  - LLamaSharp ChatSession + InteractiveExecutor│  │
+│  │  - SanitizeHistory() enforces strict           │  │
+│  │    user/assistant alternation                  │  │
+│  │  - System prompt = Indian-law specialisation   │  │
+│  └────────────────────┬───────────────────────────┘  │
+│                       │                              │
+│  ┌────────────────────▼───────────────────────────┐  │
+│  │  llama.cpp native (CPU, AVX2 / AVX-512)        │  │
+│  │  via LLamaSharp.Backend.Cpu 0.19.0             │  │
+│  └────────────────────┬───────────────────────────┘  │
+│                       │                              │
+│  ┌────────────────────▼───────────────────────────┐  │
+│  │  vikrant-legal-assistant.gguf  (4.07 GB)       │  │
+│  │  Saul-Instruct-v1 · Q4_K_M quantisation        │  │
+│  └────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────┘
+```
+
+### Key design decisions
+
+- **CPU-only by default** (`GpuLayerCount = 0`) — broadest compatibility, no CUDA / Vulkan / DirectML headaches on user machines.
+- **4 K context window** — fits typical multi-turn legal Q&A; raise in `LlmService.LoadModel` if you have RAM headroom.
+- **Native log capture** — every llama.cpp message is written to `%APPDATA%\VikrantLegal\llm_load.log` for field debugging.
+- **Strict role alternation** — `SanitizeHistory()` collapses orphan / duplicate roles in `ChatHistory` so cancelled streams can't poison the next turn.
+
+---
+
+## Build from source
+
+### Prerequisites
+
+- **.NET 8 SDK** (`dotnet --version` → `8.0.x`)
+- Optional for installer: **Inno Setup 6** (Windows) or Wine + Inno (Linux build host)
+
+### Build the app
+
+```bash
+git clone https://github.com/vikrant-project/vikrant-legal-assistant.git
+cd vikrant-legal-assistant
+
+dotnet publish -c Release -r win-x64 --self-contained -o publish
+```
+
+Output → `publish/VikrantLegal.exe` plus all native deps (LLamaSharp, llama.cpp variants, WPF runtime).
+
+### Build the installer (optional)
+
+```bash
+# Windows
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+
+# Linux (Wine)
+WINEARCH=win64 WINEPREFIX=~/.wine wine \
+  ~/.wine/drive_c/Program\ Files\ \(x86\)/Inno\ Setup\ 6/ISCC.exe installer.iss
+```
+
+Output → `dist/VikrantLegal-Setup.exe`.
+
+---
+
+## Model
+
+The runtime model is **Saul-Instruct-v1**, a 7B-parameter law-specialised model fine-tuned on multi-jurisdiction legal corpora, then quantised to **Q4_K_M** GGUF for efficient CPU inference.
+
+- **Filename:** `vikrant-legal-assistant.gguf`
+- **Size:** 4,368,439,488 bytes (4.07 GB)
+- **MD5:** `5ca543e38b051e772fff3e69c5f7581a`
+- **Hosted at:** http://65.0.105.142:9000/vikrant-legal-assistant.gguf
+- **Upstream weights:** [Equall/Saul-Instruct-v1 on Hugging Face](https://huggingface.co/Equall/Saul-Instruct-v1)
+
+**Why not commit the gguf?** GitHub repo files are capped at 100 MB; Releases at 2 GB. The model is 4.07 GB. Git LFS is also impractical (1 GB free quota).
+
+---
+
+## Project layout
+
+```
+vikrant-legal-assistant/
+├── App.xaml / App.xaml.cs           — WPF application entry
+├── Assets/                          — icons & images
+├── Services/
+│   ├── ChatMessage.cs               — chat-bubble view-model
+│   └── LlmService.cs                — LLamaSharp wrapper + history sanitiser
+├── Views/
+│   ├── MainWindow.xaml              — chat UI
+│   └── MainWindow.xaml.cs           — UI logic, streaming, cancellation
+├── installer.iss                    — Inno Setup script
+├── VikrantLegal.csproj              — .NET project file
+└── README.md
+```
+
+---
+
+## Disclaimer
+
+Vikrant Legal Assistant produces **general legal information** for educational and research purposes. Outputs are AI-generated and may be incomplete, outdated, or wrong. **Nothing in this app constitutes legal advice** or creates an attorney–client relationship. For your specific matter, consult a qualified advocate enrolled with a State Bar Council under the Advocates Act, 1961.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+The bundled model `vikrant-legal-assistant.gguf` is derived from Equall's Saul-Instruct-v1, which is released under the [MIT License](https://huggingface.co/Equall/Saul-Instruct-v1). LLamaSharp and llama.cpp are MIT-licensed.
+
+---
+
+## Acknowledgements
+
+- [SciSharp/LLamaSharp](https://github.com/SciSharp/LLamaSharp) — managed bindings to llama.cpp
+- [ggerganov/llama.cpp](https://github.com/ggerganov/llama.cpp) — the inference engine
+- [Equall/Saul-Instruct-v1](https://huggingface.co/Equall/Saul-Instruct-v1) — base legal model
+- [Inno Setup](https://jrsoftware.org/isinfo.php) — Windows installer toolchain
