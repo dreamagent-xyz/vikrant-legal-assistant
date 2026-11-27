@@ -7,7 +7,7 @@
 [![LLamaSharp](https://img.shields.io/badge/LLamaSharp-0.19.0-black)](https://github.com/SciSharp/LLamaSharp)
 [![Model](https://img.shields.io/badge/model-Saul--Instruct--v1%20Q4__K__M-f59e0b)](#model)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/vikrant-project/vikrant-legal-assistant?color=00f5ff)](../../releases/latest)
+[![Release](https://img.shields.io/github/v/release/dreamagent-xyz/vikrant-legal-assistant?color=00f5ff)](../../releases/latest)
 
 ---
 
@@ -156,7 +156,7 @@ GPU is **not** required — inference runs on CPU for maximum compatibility.
 ### Build the app
 
 ```bash
-git clone https://github.com/vikrant-project/vikrant-legal-assistant.git
+git clone https://github.com/dreamagent-xyz/vikrant-legal-assistant.git
 cd vikrant-legal-assistant
 
 dotnet publish -c Release -r win-x64 --self-contained -o publish
